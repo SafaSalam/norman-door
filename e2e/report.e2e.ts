@@ -59,17 +59,22 @@ it("shows a score and the problems, most severe first", async () => {
   await heading.waitFor({ timeout: 20_000 });
   expect(await heading.evaluate((node) => node === document.activeElement)).toBe(true);
   expect(await page.locator(".verdict").innerText()).toBe(
-    "72 out of 100, from 1 of 7 principles. 2 problems found in 2 controls.",
+    "66 out of 100, from 2 of 7 principles. 4 problems found in 2 controls.",
   );
-  expect(await page.locator(".unchecked").innerText()).toBe(
-    "Not checked yet: visibility, feedback, affordances, mapping, constraints, conceptual model.",
+  expect(await page.getByText("Not checked yet").innerText()).toBe(
+    "Not checked yet: visibility, affordances, mapping, constraints, conceptual model.",
   );
-  expect(await page.locator(".findings .severity").allInnerTexts()).toEqual(["Major", "Minor"]);
+  expect(await page.locator(".findings .severity").allInnerTexts()).toEqual([
+    "Major",
+    "Major",
+    "Major",
+    "Minor",
+  ]);
 });
 
 it("finds a problem on the screenshot by keyboard", async () => {
   await submit(site.url("/bad"));
-  const problem = page.getByRole("button", { name: /Save changes/ });
+  const problem = page.getByRole("button", { name: /Save changes.*looks clickable/ });
   await problem.waitFor({ timeout: 20_000 });
   await problem.focus();
   await page.keyboard.press("Enter");

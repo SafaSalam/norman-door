@@ -51,6 +51,10 @@ const BAD = page(`
 `);
 
 let site: FixtureServer;
+const signifiers = ({ findings }: Evaluation) => findings.filter((f) => f.principle === "signifiers");
+const scoreOf = ({ scorecard }: Evaluation) =>
+  scorecard.principles.find((p) => p.principle === "signifiers");
+
 let good: Evaluation;
 let bad: Evaluation;
 
@@ -64,18 +68,18 @@ beforeAll(async () => {
     evaluate(site.url("/good"), options),
     evaluate(site.url("/bad"), options),
   ]);
-}, 30_000);
+}, 60_000);
 
 afterAll(() => site.close());
 
 describe("checkSignifiers", () => {
   it("finds nothing wrong when controls look like controls", () => {
     expect(good.capture.controls.length).toBeGreaterThan(14);
-    expect(good.findings).toEqual([]);
+    expect(signifiers(good)).toEqual([]);
   });
 
   it("reports each misleading control with its severity", () => {
-    expect(bad.findings.map((f) => [f.evidence.selector, f.ruleId, f.severity])).toEqual([
+    expect(signifiers(bad).map((f) => [f.evidence.selector, f.ruleId, f.severity])).toEqual([
       ["#same", "signifiers/disguised-link", "major"],
       ["#bold", "signifiers/disguised-link", "minor"],
       ["#faint", "signifiers/disguised-link", "minor"],
@@ -89,18 +93,17 @@ describe("checkSignifiers", () => {
   });
 
   it("gives evidence and a fix for every finding", () => {
-    for (const { evidence, message, fix } of bad.findings) {
+    for (const { evidence, message, fix } of signifiers(bad)) {
       expect(evidence.box.width).toBeGreaterThan(0);
       expect(message).not.toBe("");
       expect(fix).not.toBe("");
     }
-    expect(bad.findings[0]?.message).toContain('"hidden link"');
+    expect(signifiers(bad)[0]?.message).toContain('"hidden link"');
   });
 
-  it("turns the findings into a score for signifiers only", () => {
-    expect(good.scorecard.overall).toBe(100);
+  it("turns the findings into a score", () => {
+    expect(scoreOf(good)).toMatchObject({ score: 100 });
     // Links 20 + 4 + 2, clickables 20 + 10 + 5 + 1, icons 20 + 10
-    expect(bad.scorecard.overall).toBe(8);
-    expect(bad.scorecard.principles.filter((p) => p.status === "evaluated")).toHaveLength(1);
+    expect(scoreOf(bad)).toMatchObject({ score: 8 });
   });
 });
