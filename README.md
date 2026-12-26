@@ -8,8 +8,8 @@ every point it takes off.
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
 
-> **Status:** early development. The signifiers check works end to end; the other six principles and
-> the web interface are not built yet.
+> **Status:** early development. You can evaluate a page for signifiers; the other six principles are not
+> checked yet.
 > Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
 
 ## The idea
@@ -68,11 +68,19 @@ npx playwright install chromium
 npm run dev
 ```
 
-Then open <http://localhost:3000>. The checks that CI runs are:
+Then open <http://localhost:3000> and enter a web address.
+
+| Variable | Effect |
+|---|---|
+| `ALLOW_PRIVATE_ADDRESSES=true` | Lets you evaluate sites on your own machine or network. Never set it on a public server. |
+| `CHROMIUM_SANDBOX=off` | Needed where Chromium cannot start its sandbox, such as when running as root. Use it only if the whole app is already isolated. |
+
+The checks that CI runs are:
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
 ```
