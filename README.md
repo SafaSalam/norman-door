@@ -8,7 +8,8 @@ every point it takes off.
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
 
-> **Status:** early development. The scoring rubric is in place; evaluating pages is not built yet.
+> **Status:** early development. The scoring rubric and page capture are in place; the checks that
+> connect them are not built yet.
 > Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
 
 ## The idea
@@ -44,12 +45,24 @@ flowchart LR
   Rubric --> Report[Scores and annotated screenshot]
 ```
 
+## Page capture
+
+`capturePage` in [`src/lib/capture`](src/lib/capture) opens a URL in Chromium and returns a full-page
+screenshot and every control it finds, with its accessible role and name, position and styles.
+
+- **Private networks are off limits.** All browser traffic goes through a local proxy that resolves
+  each hostname, refuses non-public addresses and connects only to the address it checked. This also
+  covers redirects, subresources and DNS records that change.
+- **Chromium's sandbox is on by default.** It cannot run as root, so run the app as another user.
+- **Not covered yet:** controls inside iframes and shadow roots.
+
 ## Development
 
 Requires Node.js 22.12 or later.
 
 ```bash
 npm install
+npx playwright install chromium
 npm run dev
 ```
 
