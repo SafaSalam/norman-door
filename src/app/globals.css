@@ -1,24 +1,440 @@
 :root {
   color-scheme: light dark;
+  --wall: light-dark(#dfe7ea, #1a2529);
+  --surface: light-dark(#f8fafb, #243339);
+  --ink: light-dark(#1b2a2f, #e6eef0);
+  --quiet: light-dark(#4a5d64, #a9bbc1);
+  --line: light-dark(#7d9098, #6d838b);
+  --door: light-dark(#28654a, #8accaa);
+  --on-door: light-dark(#ffffff, #12241b);
+  --serious: light-dark(#a8200d, #ff9d8c);
+  --mild: light-dark(#8a4b00, #f2b866);
+  --slight: light-dark(#4a5d64, #a9bbc1);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--wall);
+  color: var(--ink);
+  font: 1.0625rem/1.5 "Overpass Variable", sans-serif;
 }
 
 main {
-  max-width: 40rem;
+  max-width: 76rem;
   margin: 0 auto;
-  padding: 4rem 1.5rem;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
 }
 
-dt {
-  margin-top: 1rem;
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+h1 {
+  max-width: 13em;
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+a {
+  color: var(--door);
+  overflow-wrap: anywhere;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--door);
+  outline-offset: 3px;
+}
+
+h2:focus {
+  outline: none;
+}
+
+/* Introduction */
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 17rem);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: end;
+}
+
+.intro > div > p {
+  max-width: 34em;
+  margin-top: 1.25rem;
+}
+
+.intro[data-compact="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.intro[data-compact="true"] :is(h1, .door, div > h1 + p) {
+  display: none;
+}
+
+form {
+  max-width: 38rem;
+  margin-top: 2rem;
+}
+
+.intro[data-compact="true"] form {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.field input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.field input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--serious);
+}
+
+/* Sits proud of the page and sinks when pushed, like a push plate. */
+.field button {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--door);
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--door), black 40%);
+  color: var(--on-door);
+  font-weight: 700;
+}
+
+.field button:active,
+.field button[aria-disabled="true"] {
+  box-shadow: none;
+  translate: 0 4px;
+}
+
+.field button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.form-status {
+  min-height: 1.5em;
+  margin-top: 0.875rem;
+}
+
+.form-status[data-failed="true"] {
+  color: var(--serious);
   font-weight: 600;
 }
 
-dd {
-  margin: 0;
+/* Door */
+
+.door {
+  display: block;
+  width: 100%;
+}
+
+.door-frame {
+  fill: light-dark(#f8fafb, #3b4e55);
+}
+
+.door-paint {
+  fill: #28654a;
+}
+
+.door-glass {
+  fill: light-dark(#b8d0d6, #51707a);
+}
+
+.door-steel {
+  fill: #c3cdd1;
+}
+
+.door-sign {
+  fill: #1b2a2f;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.door-leaf {
+  transform-origin: 14px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .door[data-trying="true"] .door-leaf {
+    animation: try-door 1.8s ease-in-out infinite;
+  }
+}
+
+/* Two tugs on a door that will not open that way, then a pause to think about it. */
+@keyframes try-door {
+  8%,
+  24% {
+    transform: scaleX(0.975);
+  }
+  16%,
+  32%,
+  100% {
+    transform: none;
+  }
+}
+
+/* Report */
+
+.report {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.verdict {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+}
+
+.principle {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-left: 6px solid var(--door);
+  background: var(--surface);
+}
+
+.principle h4 {
+  font-size: 1.125rem;
+}
+
+.principle ul {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.unchecked {
+  margin-top: 0.875rem;
+  color: var(--quiet);
+}
+
+.problems {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.problems h3 + p {
+  margin-top: 0.75rem;
+}
+
+.findings {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.findings button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.findings button:hover {
+  border-color: var(--line);
+}
+
+.findings button[aria-pressed="true"] {
+  border-color: var(--door);
+}
+
+.findings button > span:last-child > span {
+  display: block;
+}
+
+.severity {
+  color: var(--quiet);
+}
+
+.message {
+  margin-bottom: 0.25rem;
+  font-weight: 650;
+}
+
+.aside {
+  margin-top: 0.25rem;
+  color: var(--quiet);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.15em 0.35rem 0;
+  border-radius: 1rem;
+  background: var(--severity);
+  color: light-dark(#ffffff, #1a2529);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-severity="critical"],
+[data-severity="major"] {
+  --severity: var(--serious);
+}
+
+[data-severity="minor"] {
+  --severity: var(--mild);
+}
+
+[data-severity="cosmetic"] {
+  --severity: var(--slight);
+}
+
+figure {
+  position: sticky;
+  top: 1rem;
+}
+
+figcaption {
+  margin-bottom: 0.75rem;
+}
+
+.screenshot {
+  max-height: calc(100vh - 6rem);
+  overflow: auto;
+  border: 2px solid var(--line);
+  background: #ffffff;
+}
+
+.screenshot > div {
+  position: relative;
+}
+
+.screenshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Evaluated pages can be any colour, so markers carry their own light and dark edges. */
+.marker {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 2px solid var(--severity);
+  outline-offset: 2px;
+  background: transparent;
+  box-shadow: 0 0 0 5px #ffffffb3;
+  --serious: #a8200d;
+  --mild: #8a4b00;
+  --slight: #4a5d64;
+}
+
+.marker .number {
+  position: absolute;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  color: #ffffff;
+  font-size: 0.8125rem;
+}
+
+.marker[data-number="left"] .number {
+  right: calc(100% + 0.25rem);
+  bottom: calc(100% - 0.5rem);
+}
+
+.marker[data-number="right"] .number {
+  top: 50%;
+  left: calc(100% + 0.5rem);
+  translate: 0 -50%;
+}
+
+.marker[data-number="inside"] .number {
+  top: 0.125rem;
+  right: 0.125rem;
+}
+
+.marker[data-selected="true"] {
+  z-index: 1;
+  outline-width: 4px;
+  box-shadow: 0 0 0 9px #ffffff, 0 0 0 11px #1b2a2f;
+}
+
+@media (max-width: 52rem) {
+  .intro,
+  .problems {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro .door {
+    width: 9rem;
+  }
+
+  figure {
+    position: static;
+  }
+
+  .screenshot {
+    max-height: 70vh;
+  }
 }
