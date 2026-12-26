@@ -16,6 +16,8 @@ export interface Guard {
   url: string;
   /** Whether a connection to this URL's host and port was refused. */
   hasBlocked(url: URL): boolean;
+  /** Drops every connection and refuses new ones. */
+  cut(): void;
   close(): Promise<void>;
 }
 
@@ -45,6 +47,8 @@ export async function startGuard({
   const blocked = new Set<string>();
   const sockets = new Set<Duplex>();
 
+  let isCut = false;
+
   const track = (socket: Duplex) => {
     sockets.add(socket);
     socket.once("close", () => sockets.delete(socket));
@@ -54,6 +58,7 @@ export async function startGuard({
     const addresses = isIP(hostname) ? [hostname] : await resolve(hostname);
     const [first] = addresses;
     if (first === undefined) throw new Error(`${hostname} has no address`);
+    if (isCut) throw new Error("The network has been cut");
     if (!addresses.every((address) => allowAddress(address, port))) {
       blocked.add(`${hostname}:${port}`);
       throw new BlockedError(`${hostname} is not a public address`);
@@ -128,6 +133,10 @@ export async function startGuard({
     hasBlocked(url) {
       const { hostname, port } = target(url);
       return blocked.has(`${hostname}:${port}`);
+    },
+    cut() {
+      isCut = true;
+      for (const socket of sockets) socket.destroy();
     },
     close: () =>
       new Promise((done) => {

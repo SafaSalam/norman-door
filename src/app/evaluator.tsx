@@ -76,7 +76,7 @@ export function Evaluator() {
               </button>
             </div>
             <p id="form-status" className="form-status" role="status" data-failed={failed}>
-              {loading && "Opening the page and looking at its controls. This can take up to a minute."}
+              {loading && "Opening the page and trying its controls. This can take a minute or more."}
               {state.status === "failed" && state.message}
             </p>
           </form>

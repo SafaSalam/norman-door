@@ -11,6 +11,8 @@ export interface Report {
   findings: Finding[];
   controlCount: number;
   controlsTruncated: boolean;
+  /** How much was tried when checking feedback. */
+  tried: { clicked: number; clickable: number; focused: number };
   screenshot: { src: string; width: number; height: number; truncated: boolean };
 }
 
@@ -18,7 +20,7 @@ export interface ReportError {
   error: { message: string };
 }
 
-export function toReport({ capture, findings, scorecard }: Evaluation): Report {
+export function toReport({ capture, interactions, findings, scorecard }: Evaluation): Report {
   const { png, width, height, truncated } = capture.screenshot;
   return {
     url: capture.url,
@@ -29,6 +31,11 @@ export function toReport({ capture, findings, scorecard }: Evaluation): Report {
     ),
     controlCount: capture.controls.length,
     controlsTruncated: capture.controlsTruncated,
+    tried: {
+      clicked: interactions.clicked.length,
+      clickable: interactions.clickable,
+      focused: interactions.focused.length,
+    },
     screenshot: { src: `data:image/png;base64,${png.toString("base64")}`, width, height, truncated },
   };
 }

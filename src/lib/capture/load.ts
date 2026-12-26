@@ -42,15 +42,16 @@ export function parseUrl(input: string): URL {
 }
 
 /**
- * Opens a URL in a fresh browser, passes the page to `use`, and always cleans up afterwards.
+ * Opens a URL in a fresh browser, passes the page to `visit`, and always cleans up afterwards.
+ * `visit` can go offline for good, after which nothing the page does can reach the site.
  * Throws a PageLoadError if there is no HTML page to evaluate.
  */
 export async function withPage<T>(
   input: string,
-  use: (page: Page) => Promise<T>,
+  visit: (page: Page, goOffline: () => Promise<void>) => Promise<T>,
   options: LoadOptions = {},
 ): Promise<T> {
-  const { totalTimeoutMs = 60_000, sandbox = true } = options;
+  const { totalTimeoutMs = 90_000, sandbox = true } = options;
   const url = parseUrl(input);
   const guard = await startGuard(options);
   let browser: Browser | undefined;
@@ -71,7 +72,14 @@ export async function withPage<T>(
         totalTimeoutMs,
       );
     });
-    return await Promise.race([open(browser, url, guard, options).then(use), deadline]);
+    return await Promise.race([open(browser, url, guard, options).then((page) =>
+        visit(page, async () => {
+          // Aborting keeps the page in place when a click tries to navigate. The guard then stops
+          // everything else, such as WebSockets that are already open.
+          await page.context().route("**/*", (route) => route.abort("aborted"));
+          guard.cut();
+        }),
+      ), deadline]);
   } finally {
     clearTimeout(timer);
     await browser?.close();

@@ -25,3 +25,30 @@ Left out on purpose:
 
 Known limits: a cue on an element *around* the control, such as a bordered card, is not credited to
 it, and text over a background image is compared with the colour behind the image.
+
+## Feedback
+
+Tries the controls in a real browser and compares screenshots from before and after. The judgement is
+in [`src/lib/checks/feedback.ts`](../src/lib/checks/feedback.ts) and the trying in
+[`src/lib/capture/interact.ts`](../src/lib/capture/interact.ts).
+
+| Rule | Reports | Severity |
+|---|---|---|
+| `no-focus-indicator` | A control that looks the same with and without keyboard focus | Major |
+| `no-click-response` | A click after which nothing on screen changes for a second | Major |
+| | The same, but the control does react to the mouse moving over it | Minor |
+| `slow-click-response` | A first visible change more than 0.4 seconds after the click | Minor |
+
+**Nothing done here can reach the site.** Before anything is touched, the page is taken offline: new
+requests are aborted and open connections, WebSockets included, are dropped. As a second line of
+defence, links, form submissions and buttons with labels such as "Delete" or "Pay" (in English) are
+never clicked.
+
+That has a cost. A click that asks the server for something and shows nothing meanwhile cannot be
+judged, so it is not reported. The same goes for clicks that open a window, a dialog box of the
+browser or a file picker. Response times cover only what the page does by itself.
+
+Limits: up to 25 controls are focused and 15 clicked, within 35 seconds, and only one of several
+buttons with the same label is clicked. The report says how many were tried. Areas that move by
+themselves are ignored, but something that changes only now and then, such as a slideshow, can hide a
+missing response.

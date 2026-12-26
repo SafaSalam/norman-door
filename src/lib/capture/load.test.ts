@@ -26,6 +26,12 @@ beforeAll(async () => {
         .writeHead(200, { "content-type": "application/zip", "content-disposition": "attachment" })
         .end("zip"),
     "/slow": () => {},
+    "/stream": (_, res) => void res.writeHead(200, { "content-type": "text/event-stream" }).write("data: 1\n\n"),
+    "/streams": `<script>
+      const stream = new EventSource("/stream");
+      stream.onmessage = () => { document.title = "open"; };
+      stream.onerror = () => { document.title = "closed"; };
+    </script>`,
     "/busy": "<h1>Busy</h1><script>setTimeout(() => { for (;;); }, 100)</script>",
     "/drops": (req) => req.socket.destroy(),
   });
@@ -124,5 +130,21 @@ describe("withPage", { timeout: 30_000 }, () => {
   it("times out when the page's scripts never stop", async () => {
     const attempt = heading(site.url("/busy"), { totalTimeoutMs: 3000 });
     await expect(attempt).rejects.toEqual(failsWith("timeout"));
+  });
+});
+
+describe("goOffline", { timeout: 30_000 }, () => {
+  it("cuts connections that are already open", async () => {
+    const closed = await withPage(
+      site.url("/streams"),
+      async (page, goOffline) => {
+        await page.waitForFunction(() => document.title === "open");
+        await goOffline();
+        await page.waitForFunction(() => document.title === "closed", null, { timeout: 5000 });
+        return page.title();
+      },
+      options,
+    );
+    expect(closed).toBe("closed");
   });
 });
