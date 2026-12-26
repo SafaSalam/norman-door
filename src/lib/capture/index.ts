@@ -36,20 +36,19 @@ async function takeScreenshot(page: Page): Promise<Screenshot> {
   };
 }
 
-/** Loads a URL and records what it looks like and what can be interacted with. */
+/** Records what a loaded page looks like and what can be interacted with. */
+export async function captureOpenPage(page: Page): Promise<Capture> {
+  const { controls, controlsTruncated } = await takeInventory(page);
+  return {
+    url: page.url(),
+    title: await page.title(),
+    screenshot: await takeScreenshot(page),
+    controls,
+    controlsTruncated,
+  };
+}
+
+/** Loads a URL and captures it. */
 export function capturePage(url: string, options?: LoadOptions): Promise<Capture> {
-  return withPage(
-    url,
-    async (page) => {
-      const { controls, controlsTruncated } = await takeInventory(page);
-      return {
-        url: page.url(),
-        title: await page.title(),
-        screenshot: await takeScreenshot(page),
-        controls,
-        controlsTruncated,
-      };
-    },
-    options,
-  );
+  return withPage(url, captureOpenPage, options);
 }
