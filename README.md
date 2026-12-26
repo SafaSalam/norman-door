@@ -8,7 +8,7 @@ every point it takes off.
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
 
-> **Status:** early development. The project skeleton is in place; evaluation is not built yet.
+> **Status:** early development. The scoring rubric is in place; evaluating pages is not built yet.
 > Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
 
 ## The idea
@@ -29,7 +29,7 @@ interact with it, and record what happens.
 Two rules guide the design:
 
 - **Every finding needs evidence:** the element, its severity and a suggested fix.
-- **Scores must earn trust:** they come from a fixed rubric and will be compared with human ratings.
+- **Scores must earn trust:** they come from a [fixed rubric](docs/rubric.md) and will be compared with human ratings.
 
 ## Planned architecture
 
