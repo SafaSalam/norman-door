@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import type { BoundingBox } from "../finding";
+import { describeAppearance, type Appearance } from "./appearance";
 
 export interface ControlStyles {
   color: string;
@@ -28,6 +29,7 @@ export interface Control {
   /** Relative to the top left of the page. All zeros if the element has no layout box. */
   box: BoundingBox;
   styles: ControlStyles;
+  appearance: Appearance;
 }
 
 export interface Inventory {
@@ -68,9 +70,9 @@ const SEMANTIC = [
   ].map((role) => `[role=${role}]`),
 ].join(",");
 
-type Described = Omit<Control, "role" | "label">;
+type Described = Omit<Control, "role" | "label" | "appearance">;
 
-// The next three functions run inside the page, so they cannot use anything defined outside them.
+// The next functions run inside the page, so they cannot use anything defined outside them.
 
 /** Installed before the page's own scripts, because the DOM cannot list listeners afterwards. */
 export function recordClickListeners() {
@@ -172,13 +174,25 @@ export async function takeInventory(page: Page): Promise<Inventory> {
     const listId = found.result.objectId;
     if (found.exceptionDetails || !listId) throw new Error("Could not list the page's controls");
 
-    const described = await cdp.send("Runtime.callFunctionOn", {
-      objectId: listId,
-      functionDeclaration: `function () { return (${describeControls})(this, ${JSON.stringify(SEMANTIC)}); }`,
-      returnByValue: true,
-    });
-    if (described.exceptionDetails) throw new Error("Could not describe the page's controls");
-    const descriptions = described.result.value as Described[];
+    const callOnList = async (functionDeclaration: string): Promise<unknown> => {
+      const { result, exceptionDetails } = await cdp.send("Runtime.callFunctionOn", {
+        objectId: listId,
+        functionDeclaration,
+        returnByValue: true,
+      });
+      if (exceptionDetails) {
+        throw new Error("Could not describe the page's controls", {
+          cause: exceptionDetails.exception?.description,
+        });
+      }
+      return result.value;
+    };
+    const descriptions = (await callOnList(
+      `function () { return (${describeControls})(this, ${JSON.stringify(SEMANTIC)}); }`,
+    )) as Described[];
+    const appearances = (await callOnList(
+      `function () { return (${describeAppearance})(this); }`,
+    )) as Appearance[];
 
     const { result: properties } = await cdp.send("Runtime.getProperties", {
       objectId: listId,
@@ -194,7 +208,12 @@ export async function takeInventory(page: Page): Promise<Inventory> {
         });
         const node = nodes[0];
         const role = node && !node.ignored ? String(node.role?.value ?? "") : "";
-        return { ...description, role: role || null, label: String(node?.name?.value ?? "") };
+        return {
+          ...description,
+          role: role || null,
+          label: String(node?.name?.value ?? ""),
+          appearance: appearances[index]!,
+        };
       }),
     );
     return { controls, controlsTruncated: descriptions.length > MAX_CONTROLS };
