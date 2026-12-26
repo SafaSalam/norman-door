@@ -49,7 +49,12 @@ describe("parseUrl", () => {
     expect(parseUrl("http://example.com").href).toBe("http://example.com/");
   });
 
-  it.each(["", "example.com", "file:///etc/passwd", "javascript:alert(1)", "https://me:secret@example.com"])(
+  it("fills in a missing scheme", () => {
+    expect(parseUrl("example.com/a").href).toBe("https://example.com/a");
+    expect(parseUrl("localhost:3000").href).toBe("http://localhost:3000/");
+  });
+
+  it.each(["", "not a url", "file:///etc/passwd", "javascript:alert(1)", "https://me:secret@example.com"])(
     "rejects %j",
     (input) => expect(() => parseUrl(input)).toThrow(failsWith("invalid-url")),
   );

@@ -19,12 +19,18 @@ export interface LoadOptions extends GuardOptions {
   sandbox?: boolean;
 }
 
+/** Reads a URL the way a browser's address bar would, so "example.com" works too. */
 export function parseUrl(input: string): URL {
+  let address = input.trim();
+  if (!/^[a-z][a-z\d+.-]*:\/\//i.test(address)) {
+    const local = /^(localhost|127\.|\[::1\])/i.test(address);
+    address = `${local ? "http" : "https"}://${address}`;
+  }
   let url: URL;
   try {
-    url = new URL(input.trim());
+    url = new URL(address);
   } catch {
-    throw new PageLoadError("invalid-url", "Enter a full URL, such as https://example.com");
+    throw new PageLoadError("invalid-url", "Enter a web address, such as example.com");
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new PageLoadError("invalid-url", "Only http and https URLs can be evaluated");
