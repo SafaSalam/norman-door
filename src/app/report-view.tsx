@@ -55,6 +55,11 @@ export function ReportView({ report }: { report: Report }) {
         {evaluated.map((result) => (
           <PrincipleResult key={result.principle} result={result} />
         ))}
+        <p className="unchecked">
+          To check feedback, {report.tried.clicked} of {count(report.tried.clickable, "button")} were
+          clicked and {count(report.tried.focused, "control")} focused with the keyboard. Links, form
+          submissions and actions such as deleting or paying are never tried.
+        </p>
         {unchecked.length > 0 && (
           <p className="unchecked">
             Not checked yet: {unchecked.map(({ name }) => name.toLowerCase()).join(", ")}.
