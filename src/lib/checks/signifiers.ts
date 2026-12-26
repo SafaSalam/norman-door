@@ -1,3 +1,4 @@
+import { canBeSeen, nameOf } from "../capture/controls";
 import { VIEWPORT } from "../capture/load";
 import type { Control } from "../capture/inventory";
 import { contrastRatio, looksSame } from "../color";
@@ -11,19 +12,6 @@ type Problem = Pick<Finding, "ruleId" | "severity" | "message" | "fix">;
 
 const isLink = ({ tag, role }: Control) => tag === "a" || role === "link";
 const isButton = ({ tag, role }: Control) => tag === "button" || role === "button";
-
-/** Text to call a control by in a message. */
-function nameOf({ label, appearance, tag }: Control): string {
-  const name = appearance.text || label;
-  return name ? `"${name.length > 40 ? `${name.slice(0, 39)}…` : name}"` : `This ${tag} element`;
-}
-
-/** Leaves out disabled controls and ones hidden off screen or in a tiny box for screen readers. */
-function canBeSeen({ visible, disabled, box }: Control): boolean {
-  return (
-    visible && !disabled && box.width > 2 && box.height > 2 && box.x + box.width > 0 && box.y + box.height > 0
-  );
-}
 
 function hasShapeCue({ appearance: { cues } }: Control): boolean {
   return cues.underline || cues.border || cues.background || cues.shadow || cues.image;
