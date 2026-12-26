@@ -8,8 +8,8 @@ every point it takes off.
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
 
-> **Status:** early development. The scoring rubric and page capture are in place; the checks that
-> connect them are not built yet.
+> **Status:** early development. The signifiers check works end to end; the other six principles and
+> the web interface are not built yet.
 > Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
 
 ## The idea
@@ -26,6 +26,8 @@ interact with it, and record what happens.
 | Mapping | Are controls near what they affect, with clear labels? | Vision model |
 | Constraints | Do forms prevent mistakes before they happen? | Measured |
 | Conceptual model | Does the page make clear what it is and how it works? | Vision model |
+
+[docs/checks.md](docs/checks.md) lists what each finished check reports.
 
 Two rules guide the design:
 
