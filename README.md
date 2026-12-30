@@ -1,12 +1,21 @@
 # Norman Door
 
 [![CI](https://github.com/SafaSalam/norman-door/actions/workflows/ci.yml/badge.svg)](https://github.com/SafaSalam/norman-door/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
 An evaluator that will score live web interfaces against Don Norman's design principles and explain
 every point it takes off.
 
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
+
+| Scores by principle | Problems, marked on the page |
+| --- | --- |
+| ![Scores by principle](docs/screenshots/report.jpg) | ![Problems, marked on the page](docs/screenshots/problems.jpg) |
+
+<sub>A report on a made-up bakery page, with the AI checks turned off.</sub>
 
 > **Status:** early development. All seven principles can be evaluated. The scores have not been
 > compared with human ratings yet. Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
