@@ -62,7 +62,10 @@ it("shows a score and the problems, most severe first", async () => {
     "66 out of 100, from 2 of 7 principles. 4 problems found in 2 controls.",
   );
   expect(await page.getByText("Not checked yet").innerText()).toBe(
-    "Not checked yet: visibility, affordances, mapping, constraints, conceptual model.",
+    "Not checked yet: visibility, affordances, mapping, conceptual model.",
+  );
+  expect(await page.getByText("Nothing to check").innerText()).toBe(
+    "Nothing to check on this page: constraints.",
   );
   expect(await page.locator(".findings .severity").allInnerTexts()).toEqual([
     "Major",
