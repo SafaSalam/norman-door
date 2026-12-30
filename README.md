@@ -8,7 +8,7 @@ every point it takes off.
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
 
-> **Status:** early development. You can evaluate a page for signifiers and feedback; the other five principles are not
+> **Status:** early development. You can evaluate a page for signifiers, feedback and constraints; the other four principles are not
 > checked yet.
 > Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
 

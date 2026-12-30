@@ -52,3 +52,30 @@ Limits: up to 25 controls are focused and 15 clicked, within 35 seconds, and onl
 buttons with the same label is clicked. The report says how many were tried. Areas that move by
 themselves are ignored, but something that changes only now and then, such as a slideshow, can hide a
 missing response.
+
+## Constraints
+
+Looks at what each form field accepts, without filling anything in. The code is in
+[`src/lib/checks/constraints.ts`](../src/lib/checks/constraints.ts).
+
+| Rule | Reports | Severity |
+|---|---|---|
+| `wrong-input-type` | A password shown as people type it | Major |
+| | A date typed as plain text, with no format shown | Major |
+| | The same with a format shown, or an email, phone or number field that accepts any text | Minor |
+| `unmarked-required` | A required field that nothing on screen marks as required | Minor |
+| `missing-limit` | A quantity, age or count that accepts negative numbers | Minor |
+| | A field that mentions a character limit but does not enforce it | Cosmetic |
+
+Left out on purpose:
+
+- Fields that ask for one of two things, such as "Email or phone"
+- Fields with a `pattern`, an `inputmode`, or a picker or suggestions
+- Required markers in forms of one or two fields, and in forms that mark the optional fields or say
+  once that everything is required
+- Pages with no form fields, or only a search box. They get no constraints score, so it cannot raise
+  the overall score.
+
+Known limits: a field's purpose comes from its `autocomplete` value, which works in any language, or
+from its label, which works only in English. Checks that a site runs in its own scripts are invisible
+here, so a field may be stricter than it looks.
