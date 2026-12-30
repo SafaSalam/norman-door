@@ -1,6 +1,9 @@
 # Norman Door
 
 [![CI](https://github.com/SafaSalam/norman-door/actions/workflows/ci.yml/badge.svg)](https://github.com/SafaSalam/norman-door/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
 An evaluator that will score live web interfaces against Don Norman's design principles and explain
 every point it takes off.
