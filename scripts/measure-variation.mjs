@@ -20,7 +20,7 @@ const { JUDGED_PRINCIPLES } = await load("rules.ts");
 
 const judge = judgeFromEnvironment();
 if (!judge) {
-  console.error("Set ANTHROPIC_API_KEY first.");
+  console.error("Set ANTHROPIC_API_KEY first, for example in .env.local.");
   process.exit(1);
 }
 

@@ -15,7 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
-    "measure:variation": "node scripts/measure-variation.mjs"
+    "measure:variation": "node --env-file-if-exists=.env.local scripts/measure-variation.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
