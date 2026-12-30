@@ -1,12 +1,13 @@
 import { PageLoadError } from "@/lib/capture/errors";
-import type { LoadOptions } from "@/lib/capture/load";
-import { evaluate } from "@/lib/evaluate";
+import { evaluate, type EvaluateOptions } from "@/lib/evaluate";
+import { judgeFromEnvironment } from "@/lib/judge";
 import { toReport, type Report, type ReportError } from "@/lib/report";
 
-function optionsFromEnvironment(): LoadOptions {
+function optionsFromEnvironment(): EvaluateOptions {
   return {
     sandbox: process.env.CHROMIUM_SANDBOX !== "off",
     allowAddress: process.env.ALLOW_PRIVATE_ADDRESSES === "true" ? () => true : undefined,
+    judge: judgeFromEnvironment(),
   };
 }
 
