@@ -27,6 +27,7 @@ beforeAll(async () => {
   app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
     env: {
       ...process.env,
+      AI_CHECKS: "off",
       ALLOW_PRIVATE_ADDRESSES: "true",
       CHROMIUM_SANDBOX: root ? "off" : "on",
     },
@@ -61,8 +62,8 @@ it("shows a score and the problems, most severe first", async () => {
   expect(await page.locator(".verdict").innerText()).toBe(
     "66 out of 100, from 2 of 7 principles. 4 problems found in 2 controls.",
   );
-  expect(await page.getByText("Not checked yet").innerText()).toBe(
-    "Not checked yet: visibility, affordances, mapping, conceptual model.",
+  expect(await page.getByText("Not checked:").innerText()).toBe(
+    "Not checked: visibility, affordances, mapping, conceptual model. These need an AI model, which is not set up on this server.",
   );
   expect(await page.getByText("Nothing to check").innerText()).toBe(
     "Nothing to check on this page: constraints.",
