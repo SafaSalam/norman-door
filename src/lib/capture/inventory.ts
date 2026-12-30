@@ -26,6 +26,8 @@ export interface Control {
    */
   detectedBy: "semantic" | "listener";
   visible: boolean;
+  /** Text of a control that is not visible, such as one in a closed menu. Otherwise empty. */
+  hiddenText: string;
   disabled: boolean;
   /** Relative to the top left of the page. All zeros if the element has no layout box. */
   box: BoundingBox;
@@ -129,14 +131,17 @@ function describeControls(elements: Element[], semantic: string): Described[] {
   return elements.map((element) => {
     const rect = element.getBoundingClientRect();
     const style = getComputedStyle(element);
+    const visible =
+      rect.width > 0 &&
+      rect.height > 0 &&
+      element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const text = element.getAttribute("aria-label") ?? element.textContent ?? "";
     return {
       selector: selectorFor(element),
       tag: element.localName,
       detectedBy: element.matches(semantic) ? "semantic" : "listener",
-      visible:
-        rect.width > 0 &&
-        rect.height > 0 &&
-        element.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+      visible,
+      hiddenText: visible ? "" : text.replace(/\s+/g, " ").trim().slice(0, 200),
       disabled: element.matches(":disabled, [aria-disabled=true]"),
       box:
         rect.width > 0 || rect.height > 0

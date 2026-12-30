@@ -259,6 +259,10 @@ label {
   padding-left: 1.25rem;
 }
 
+.judged {
+  color: var(--quiet);
+}
+
 .unchecked {
   margin-top: 0.875rem;
   color: var(--quiet);

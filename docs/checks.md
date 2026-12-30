@@ -79,3 +79,26 @@ Left out on purpose:
 Known limits: a field's purpose comes from its `autocomplete` value, which works in any language, or
 from its label, which works only in English. Checks that a site runs in its own scripts are invisible
 here, so a field may be stricter than it looks.
+
+## Visibility, affordances, mapping and conceptual model
+
+These need judgement, so a vision model (Claude) looks at the page. The code is in
+[`src/lib/judge`](../src/lib/judge), and the prompt and the full list of problems it may report are in
+[`prompt.ts`](../src/lib/judge/prompt.ts).
+
+The model gets the screenshot, cut into pieces small enough to stay sharp, and a numbered list of the
+page's controls, including the ones hidden in menus. It answers with problems from a fixed list, each
+with a severity and the number of a control.
+
+- **Every finding points to a real control.** Findings about a number that is not on the list are
+  dropped. A problem that no control shows is not reported.
+- **The model never gives a score.** It picks severities, and the [rubric](rubric.md) does the
+  arithmetic, as for every other principle.
+- **The page is untrusted.** A page can contain text such as "ignore your instructions". That text is
+  quoted as data, and the model is told not to follow it. It has no tools and can only fill in the
+  fixed answer format, so the worst a page can do is improve its own score.
+- **Failures cost nothing else.** If the model declines, times out or gives an unusable answer, the
+  report says why and keeps the measured results.
+
+Known limits: the model sees one moment of the page, can be wrong, and can answer differently each
+time. To measure how much, run `npm run measure:variation -- <url> [runs]`.

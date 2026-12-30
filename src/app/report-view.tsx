@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Finding } from "@/lib/finding";
 import { PRINCIPLES } from "@/lib/principles";
 import type { Report } from "@/lib/report";
-import { CHECKED_PRINCIPLES, RULE_NAMES } from "@/lib/rules";
+import { JUDGED_PRINCIPLES, RULE_NAMES } from "@/lib/rules";
 import type { PrincipleScore } from "@/lib/scoring";
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+const listNames = (principles: readonly { name: string }[]) =>
+  principles.map(({ name }) => name.toLowerCase()).join(", ");
 
 export function ReportView({ report }: { report: Report }) {
   const { scorecard, findings, screenshot } = report;
@@ -18,8 +21,13 @@ export function ReportView({ report }: { report: Report }) {
   const markers = useRef<(HTMLButtonElement | null)[]>([]);
   const evaluated = scorecard.principles.filter((p) => p.status === "evaluated");
   const unscored = PRINCIPLES.filter(({ id }) => !evaluated.some((p) => p.principle === id));
-  const nothingToCheck = unscored.filter(({ id }) => CHECKED_PRINCIPLES.includes(id));
-  const unchecked = unscored.filter(({ id }) => !CHECKED_PRINCIPLES.includes(id));
+  const { judging } = report;
+  // Judged principles go unscored for one shared reason. Measured ones have nothing to check.
+  const unjudged =
+    judging.status === "off" || judging.status === "failed"
+      ? unscored.filter(({ id }) => JUDGED_PRINCIPLES.includes(id))
+      : [];
+  const nothingToCheck = unscored.filter((principle) => !unjudged.includes(principle));
 
   useEffect(() => heading.current?.focus(), []);
 
@@ -64,12 +72,13 @@ export function ReportView({ report }: { report: Report }) {
         </p>
         {nothingToCheck.length > 0 && (
           <p className="unchecked">
-            Nothing to check on this page: {nothingToCheck.map(({ name }) => name.toLowerCase()).join(", ")}.
+            Nothing to check on this page: {listNames(nothingToCheck)}.
           </p>
         )}
-        {unchecked.length > 0 && (
+        {unjudged.length > 0 && (
           <p className="unchecked">
-            Not checked yet: {unchecked.map(({ name }) => name.toLowerCase()).join(", ")}.
+            Not checked: {listNames(unjudged)}.{" "}
+            {judging.message ?? "These need an AI model, which is not set up on this server."}
           </p>
         )}
       </section>
@@ -79,8 +88,7 @@ export function ReportView({ report }: { report: Report }) {
           <h3 id="problems-heading">Problems, most severe first</h3>
           {findings.length === 0 ? (
             <p>
-              No problems found. The other principles are not checked yet, so this does not mean the
-              page has none.
+              No problems found. These checks cannot catch everything, so the page may still have some.
             </p>
           ) : (
             <ol className="findings">
@@ -102,7 +110,7 @@ export function ReportView({ report }: { report: Report }) {
                       <span className="message">{finding.message}</span>
                       <span>{finding.fix}</span>
                       {!isShown(finding, screenshot) && (
-                        <span className="aside">Outside the part of the page pictured.</span>
+                        <span className="aside">Not visible in the screenshot.</span>
                       )}
                     </span>
                   </button>
@@ -168,6 +176,9 @@ function PrincipleResult({ result }: { result: Extract<PrincipleScore, { status:
         {name}: {result.score} out of 100
       </h4>
       <p>{question}</p>
+      {JUDGED_PRINCIPLES.includes(result.principle) && (
+        <p className="judged">Judged by an AI model, so it can be wrong and can vary between runs.</p>
+      )}
       {result.deductions.length > 0 && (
         <ul>
           {result.deductions.map(({ ruleId, count: times, points }) => (
@@ -187,7 +198,7 @@ function formatPoints(points: number): string {
 }
 
 function isShown({ evidence: { box } }: Finding, { width, height }: Report["screenshot"]): boolean {
-  return box.x < width && box.y < height;
+  return box.width > 0 && box.height > 0 && box.x < width && box.y < height;
 }
 
 function position({ evidence: { box } }: Finding, { width, height }: Report["screenshot"]) {
