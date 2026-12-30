@@ -14,15 +14,18 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "measure:variation": "node scripts/measure-variation.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/overpass": "^6.0.0",
     "next": "^16.5.3",
     "playwright": "1.63.0",
     "pngjs": "^7.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -32,6 +35,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "typescript": "~6.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
