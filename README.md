@@ -8,16 +8,15 @@ every point it takes off.
 It is named after the [Norman door](https://en.wikipedia.org/wiki/Norman_door): a door whose design
 tells you to push when you need to pull.
 
-> **Status:** early development. You can evaluate a page for signifiers, feedback and constraints; the other four principles are not
-> checked yet.
-> Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
+> **Status:** early development. All seven principles can be evaluated. The scores have not been
+> compared with human ratings yet. Progress is tracked in the [issues](https://github.com/SafaSalam/norman-door/issues).
 
 ## The idea
 
 A screenshot can't show whether a button responds. Norman Door will open a page in a real browser,
 interact with it, and record what happens.
 
-| Principle | Question | Planned method |
+| Principle | Question | Method |
 |---|---|---|
 | Visibility | Are key actions on screen, or buried in menus? | Vision model |
 | Feedback | Does anything visibly change soon after an action? | Measured |
@@ -72,8 +71,26 @@ Then open <http://localhost:3000> and enter a web address.
 
 | Variable | Effect |
 |---|---|
+| `ANTHROPIC_API_KEY` | Turns on the AI checks, below. |
+| `AI_CHECKS=off` | Turns them off even if there is a key. |
 | `ALLOW_PRIVATE_ADDRESSES=true` | Lets you evaluate sites on your own machine or network. Never set it on a public server. |
 | `CHROMIUM_SANDBOX=off` | Needed where Chromium cannot start its sandbox, such as when running as root. Use it only if the whole app is already isolated. |
+
+### AI checks
+
+Four of the principles need a vision model. Without one they are left out and everything else works.
+To turn them on, put a [Claude API key](https://platform.claude.com/) in a file named `.env.local`,
+which git ignores:
+
+```bash
+ANTHROPIC_API_KEY=your-key
+```
+
+Or sign in with `ant auth login` (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
+and set `AI_CHECKS=on`.
+
+Each evaluation then makes one paid request, and sends the page's screenshot, address and control
+labels to Anthropic. Do not evaluate pages that show private information.
 
 The checks that CI runs are:
 
