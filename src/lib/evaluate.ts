@@ -1,6 +1,7 @@
 import { captureOpenPage, type Capture } from "./capture";
 import { interact, type Interactions } from "./capture/interact";
 import { withPage, type LoadOptions } from "./capture/load";
+import { checkConstraints, hasFields } from "./checks/constraints";
 import { checkFeedback, hasFeedbackEvidence } from "./checks/feedback";
 import { checkSignifiers } from "./checks/signifiers";
 import type { Finding } from "./finding";
@@ -28,6 +29,11 @@ export async function evaluate(url: string, options?: LoadOptions): Promise<Eval
 
   const evaluated: PrincipleId[] = ["signifiers"];
   if (hasFeedbackEvidence(interactions)) evaluated.push("feedback");
-  const findings = [...checkSignifiers(capture.controls), ...checkFeedback(interactions)];
+  if (hasFields(capture.controls)) evaluated.push("constraints");
+  const findings = [
+    ...checkSignifiers(capture.controls),
+    ...checkFeedback(interactions),
+    ...(evaluated.includes("constraints") ? checkConstraints(capture.controls) : []),
+  ];
   return { capture, interactions, findings, scorecard: score(evaluated, findings) };
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Finding } from "@/lib/finding";
 import { PRINCIPLES } from "@/lib/principles";
 import type { Report } from "@/lib/report";
-import { RULE_NAMES } from "@/lib/rules";
+import { CHECKED_PRINCIPLES, RULE_NAMES } from "@/lib/rules";
 import type { PrincipleScore } from "@/lib/scoring";
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -17,7 +17,9 @@ export function ReportView({ report }: { report: Report }) {
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const markers = useRef<(HTMLButtonElement | null)[]>([]);
   const evaluated = scorecard.principles.filter((p) => p.status === "evaluated");
-  const unchecked = PRINCIPLES.filter(({ id }) => !evaluated.some((p) => p.principle === id));
+  const unscored = PRINCIPLES.filter(({ id }) => !evaluated.some((p) => p.principle === id));
+  const nothingToCheck = unscored.filter(({ id }) => CHECKED_PRINCIPLES.includes(id));
+  const unchecked = unscored.filter(({ id }) => !CHECKED_PRINCIPLES.includes(id));
 
   useEffect(() => heading.current?.focus(), []);
 
@@ -60,6 +62,11 @@ export function ReportView({ report }: { report: Report }) {
           clicked and {count(report.tried.focused, "control")} focused with the keyboard. Links, form
           submissions and actions such as deleting or paying are never tried.
         </p>
+        {nothingToCheck.length > 0 && (
+          <p className="unchecked">
+            Nothing to check on this page: {nothingToCheck.map(({ name }) => name.toLowerCase()).join(", ")}.
+          </p>
+        )}
         {unchecked.length > 0 && (
           <p className="unchecked">
             Not checked yet: {unchecked.map(({ name }) => name.toLowerCase()).join(", ")}.

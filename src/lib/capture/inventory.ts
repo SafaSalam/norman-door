@@ -1,6 +1,7 @@
 import type { Page } from "playwright";
 import type { BoundingBox } from "../finding";
 import { describeAppearance, type Appearance } from "./appearance";
+import { describeFields, type Field } from "./fields";
 
 export interface ControlStyles {
   color: string;
@@ -30,6 +31,8 @@ export interface Control {
   box: BoundingBox;
   styles: ControlStyles;
   appearance: Appearance;
+  /** Null if the control is not a form field. */
+  field: Field | null;
 }
 
 export interface Inventory {
@@ -70,7 +73,7 @@ const SEMANTIC = [
   ].map((role) => `[role=${role}]`),
 ].join(",");
 
-type Described = Omit<Control, "role" | "label" | "appearance">;
+type Described = Omit<Control, "role" | "label" | "appearance" | "field">;
 
 // The next functions run inside the page, so they cannot use anything defined outside them.
 
@@ -193,6 +196,9 @@ export async function takeInventory(page: Page): Promise<Inventory> {
     const appearances = (await callOnList(
       `function () { return (${describeAppearance})(this); }`,
     )) as Appearance[];
+    const fields = (await callOnList(
+      `function () { return (${describeFields})(this); }`,
+    )) as (Field | null)[];
 
     const { result: properties } = await cdp.send("Runtime.getProperties", {
       objectId: listId,
@@ -213,6 +219,7 @@ export async function takeInventory(page: Page): Promise<Inventory> {
           role: role || null,
           label: String(node?.name?.value ?? ""),
           appearance: appearances[index]!,
+          field: fields[index]!,
         };
       }),
     );
